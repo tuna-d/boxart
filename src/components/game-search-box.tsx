@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { QuickSearchResult } from "@/app/api/search/games/route";
+import { igdbCoverImageProps } from "@/lib/igdb/cover-url";
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 250;
@@ -160,7 +161,13 @@ export function GameSearchBox() {
                   >
                     <span className="relative h-14 w-[42px] shrink-0 overflow-hidden bg-shade">
                       {result.coverUrl && (
-                        <Image src={result.coverUrl} alt="" fill sizes="42px" className="object-cover" />
+                        <Image
+                          {...igdbCoverImageProps(result.coverUrl, "cover_small")}
+                          alt=""
+                          fill
+                          sizes="42px"
+                          className="object-cover"
+                        />
                       )}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">

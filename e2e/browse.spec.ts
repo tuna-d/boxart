@@ -12,11 +12,17 @@ test.describe("signed-out visitor", () => {
     await page.goto("/games");
     await expect(page.getByRole("navigation", { name: "Sort games" })).toBeVisible();
 
-    const firstGame = page.locator('main ul a[href^="/games/"]').first();
+    const firstGame = page.locator('main ul a[href^="/games/"]').filter({ has: page.locator("img") }).first();
     await expect(firstGame).toBeVisible();
+    const gridCover = firstGame.getByRole("img");
+    await expect(gridCover).toHaveAttribute("src", /^https:\/\/images\.igdb\.com\/igdb\/image\/upload\/t_cover_big\//);
+    await expect.poll(() => gridCover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await firstGame.click();
 
     await expect(page).toHaveURL(/\/games\/[a-z0-9-]+$/);
+    const detailCover = page.locator("main img").first();
+    await expect(detailCover).toHaveAttribute("src", /^https:\/\/images\.igdb\.com\/igdb\/image\/upload\/t_cover_big_2x\//);
+    await expect.poll(() => detailCover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByText("Hi-score")).toBeVisible();
     await expect(page.getByText("Top reviews")).toBeVisible();
     await expect(page.getByRole("link", { name: "Press start to log" })).toHaveAttribute("href", "/sign-in");
@@ -50,6 +56,9 @@ test.describe("signed-out visitor", () => {
     const options = page.getByRole("option");
     await expect(options.first()).toBeVisible({ timeout: 15_000 });
     expect(await options.count()).toBeLessThanOrEqual(5);
+    const thumbnail = options.locator('a[href="/games/celeste"] img');
+    await expect(thumbnail).toHaveAttribute("src", /^https:\/\/images\.igdb\.com\/igdb\/image\/upload\/t_cover_small\//);
+    await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByRole("link", { name: /See all results for "celeste"/i })).toHaveAttribute(
       "href",
       "/search?q=celeste",
